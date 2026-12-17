@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoalQuest — Sua evolução</title>
+<style>
+:root{color-scheme:dark;--bg:#10111b;--card:#1b1d2b;--border:#303247;--text:#f4f4fa;--muted:#a5a7bc;--purple:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.head,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}h1{font-size:30px;margin:5px 0 20px}h2{font-size:19px;margin:0 0 14px}.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:17px;margin:12px 0}.muted{color:var(--muted);font-size:13px}.stat{font-size:25px;font-weight:800}.bar{height:9px;background:var(--border);border-radius:20px;overflow:hidden;margin:13px 0}.fill{height:100%;width:0;background:var(--purple);transition:width .2s}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid .panel{text-align:center;margin:0}.inputrow{display:flex;gap:9px;margin:9px 0}input,select,button{font:inherit;border:1px solid var(--border);border-radius:10px;padding:11px;background:#171927;color:var(--text)}input{width:100%;min-width:0}select{flex:1;min-width:0}button{cursor:pointer}button.primary{background:var(--purple);border-color:var(--purple);color:white;font-weight:700}.mission{display:flex;align-items:center;justify-content:space-between;gap:12px}.mission.done{opacity:.6}.mission.done .title{text-decoration:line-through}.xp{color:#b6a0ff;font-size:12px;font-weight:700}.actions{display:flex;gap:6px;flex-shrink:0}.empty{text-align:center;color:var(--muted)}@media(max-width:460px){.inputrow{flex-wrap:wrap}.mission{align-items:flex-start}.actions{flex-direction:column}.stat{font-size:22px}}
+</style>
+</head>
+<body><main>
+<div class="head"><div><div class="eyebrow">Sua jornada pessoal</div><h1>⚔️ GoalQuest</h1></div><button id="reset" title="Reiniciar progresso">↻ Reiniciar</button></div>
+<section class="panel">
+<div class="row"><div><div class="muted">NÍVEL <span id="level">1</span></div><div class="stat" id="rank">Iniciante</div></div><div style="text-align:right"><div class="stat" id="xp">0 XP</div><div class="muted">Experiência total</div></div></div>
+<div class="bar"><div class="fill" id="progress"></div></div><div class="row muted"><span id="current">0 / 100 XP</span><span id="next">Próximo nível</span></div>
+</section>
+<div class="grid"><section class="panel"><div class="stat" id="total">0</div><div class="muted">Objetivos</div></section><section class="panel"><div class="stat" id="completed">0</div><div class="muted">Concluídos</div></section><section class="panel"><div class="stat" id="streak">0</div><div class="muted">Missões feitas</div></section></div>
+<section class="panel"><h2>🎯 Novo objetivo</h2><input id="name" placeholder="Ex: Aprender inglês, estudar, treinar...">
+<div class="inputrow"><select id="category"><option>Estudos</option><option>Fitness</option><option>Carreira</option><option>Disciplina</option><option>Finanças</option><option>Pessoal</option></select><select id="reward"><option value="50">Fácil · 50 XP</option><option value="100" selected>Médio · 100 XP</option><option value="200">Difícil · 200 XP</option></select></div><button class="primary" id="add" style="width:100%">＋ Adicionar objetivo</button></section>
+<div class="row"><h2>📜 Minhas missões</h2><span class="muted" id="count">0 missões</span></div><div id="missions"></div>
+<section class="panel" style="text-align:center"><div style="font-size:26px">🏆</div><b>Sua única competição é você mesmo.</b><p class="muted">Pequenas vitórias todos os dias constroem grandes resultados.</p></section>
+<p class="muted" style="text-align:center">GoalQuest salva seus objetivos e XP neste dispositivo.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let tasks=[],totalXP=0;
+try{let saved=JSON.parse(localStorage.getItem('goalquest-save')||'{}');tasks=saved.tasks||[];totalXP=saved.totalXP||0}catch(e){}
+const ranks=['Iniciante','Disciplinado','Persistente','Guerreiro','Elite','Mestre','Lenda'];
+function save(){localStorage.setItem('goalquest-save',JSON.stringify({tasks,totalXP}))}
+function render(){
+let level=Math.floor(totalXP/100)+1,base=(level-1)*100;
+$('level').textContent=level;$('rank').textContent=ranks[Math.min(ranks.length-1,Math.floor((level-1)/2))];$('xp').textContent=totalXP+' XP';
+$('progress').style.width=(totalXP-base)+'%';$('current').textContent=(totalXP-base)+' / 100 XP';$('next').textContent='Nível '+(level+1);
+$('total').textContent=tasks.length;$('completed').textContent=tasks.filter(t=>t.done).length;$('streak').textContent=tasks.filter(t=>t.done).length;$('count').textContent=tasks.length+' missões';
+$('missions').innerHTML='';if(!tasks.length){$('missions').innerHTML='<section class="panel empty">Adicione seu primeiro objetivo e comece a evoluir!</section>';return}
+tasks.forEach((t,i)=>{let d=document.createElement('section');d.className='panel mission'+(t.done?' done':'');let info=document.createElement('div');info.style.minWidth='0';let title=document.createElement('b');title.className='title';title.textContent=t.name;let cat=document.createElement('div');cat.className='muted';cat.textContent=t.category;let xp=document.createElement('div');xp.className='xp';xp.textContent='+'+t.reward+' XP';info.append(title,cat,xp);
+let actions=document.createElement('div');actions.className='actions';let btn=document.createElement('button');btn.className=t.done?'':'primary';btn.textContent=t.done?'✓ Feito':'Concluir';btn.onclick=()=>{if(!t.done){t.done=true;totalXP+=t.reward;save();render()}};let del=document.createElement('button');del.textContent='Excluir';del.onclick=()=>{tasks.splice(i,1);save();render()};actions.append(btn,del);d.append(info,actions);$('missions').append(d)});
+}
+$('add').onclick=()=>{let n=$('name').value.trim();if(!n)return alert('Digite um objetivo primeiro.');tasks.push({name:n,category:$('category').value,reward:+$('reward').value,done:false});$('name').value='';save();render()};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
+$('reset').onclick=()=>{if(confirm('Apagar todos os objetivos e XP?')){tasks=[];totalXP=0;save();render()}};
+render();
+</script></body></html>
